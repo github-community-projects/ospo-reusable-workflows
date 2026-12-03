@@ -28,6 +28,9 @@
 # trigger labels are breaking, feature, vuln, and release, or only release
 # when RELEASE_ONLY is true.
 #
+# A pull_request_target run still works but prints a deprecation warning:
+# GitHub blocks that trigger on public repositories by default.
+#
 # Prints should-release=<true|false> on stdout, and writes the same line to
 # GITHUB_OUTPUT when that variable is set. Exits 1 when the pull request lookup
 # fails, so the caller fails closed instead of skipping a release silently.
@@ -49,6 +52,10 @@ finish() {
 if [ "$event" = "workflow_dispatch" ]; then
   echo "Manual dispatch: releasing" >&2
   finish true
+fi
+
+if [ "$event" = "pull_request_target" ]; then
+  echo "::warning title=Deprecated release trigger::pull_request_target is deprecated and GitHub blocks it on public repositories by default. Trigger releases on push to the default branch instead: https://github.com/github-community-projects/ospo-reusable-workflows/blob/main/docs/release.md#migrating-from-pull_request_target" >&2
 fi
 
 if [ "$event" = "push" ]; then
