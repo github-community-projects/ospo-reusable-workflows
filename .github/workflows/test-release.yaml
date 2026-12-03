@@ -22,6 +22,9 @@ jobs:
       publish: true
       release-config-name: release-drafter.yaml
       image-name: ${{ github.repository }}
+      # Release only when a merged PR carries the release label. Version
+      # labels such as breaking and feature still pick the version bump.
+      release-only-with-label: true
     secrets:
       github-token: ${{ secrets.GITHUB_TOKEN }}
       image-registry-password: ${{ secrets.GITHUB_TOKEN }}
