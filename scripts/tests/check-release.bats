@@ -70,6 +70,32 @@ teardown() {
   [ "${lines[-1]}" = "should-release=true" ]
 }
 
+@test "pull_request_target warns that the trigger is deprecated" {
+  EVENT_NAME=pull_request_target PR_MERGED=true PR_LABELS=feature run "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "${lines[-1]}" = "should-release=true" ]
+  [[ "$output" == *"::warning title=Deprecated release trigger::"* ]]
+}
+
+@test "pull_request_target warns even when it skips the release" {
+  EVENT_NAME=pull_request_target PR_MERGED=false PR_LABELS=feature run "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [ "${lines[-1]}" = "should-release=false" ]
+  [[ "$output" == *"Deprecated release trigger"* ]]
+}
+
+@test "push does not warn about the trigger" {
+  EVENT_NAME=push GH_STDOUT=$'#12 feature\n' run "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"Deprecated release trigger"* ]]
+}
+
+@test "workflow_dispatch does not warn about the trigger" {
+  EVENT_NAME=workflow_dispatch run "$SCRIPT"
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"Deprecated release trigger"* ]]
+}
+
 @test "push reads labels from the merged pull request" {
   EVENT_NAME=push GH_STDOUT=$'#12 docs,feature\n' run "$SCRIPT"
   [ "$status" -eq 0 ]

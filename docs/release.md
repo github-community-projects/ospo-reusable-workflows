@@ -23,7 +23,7 @@ All variants share the same draft-first core: they create the draft release and 
 
 ## Triggering a release
 
-Call the workflow on `push` to your default branch. This keeps `pull_request_target`, and the write token it hands to runs for fork pull requests, out of your repository. OSPS Baseline scanners flag that trigger under OSPS-BR-01.03.
+Call the workflow on `push` to your default branch. GitHub blocks `pull_request_target` on public repositories by default, so a release triggered by it ends in `startup_failure`. `push` also keeps the write token that `pull_request_target` hands to fork pull request runs out of your repository, and OSPS Baseline scanners flag that trigger under OSPS-BR-01.03.
 
 ```yaml
 on:
@@ -39,7 +39,22 @@ On `push`, the workflow looks up the pull request that the pushed commit merged 
 
 A push run checks out, tags, and drafts notes from the pushed commit, so a commit that lands while the release runs waits for its own run. Because the release targets that commit SHA rather than the branch, push-triggered callers cannot set `filter-by-commitish: true` in their release-drafter config.
 
-Callers that still trigger on `pull_request_target` with `types: [closed]` keep working. Those runs check out, tag, and draft notes from the pull request's merge commit, after verifying that the commit is on the base branch. They also target a commit SHA, so they cannot set `filter-by-commitish: true` either. The release variants below accept both triggers.
+### Migrating from `pull_request_target`
+
+The `pull_request_target` trigger is deprecated, and the next major version removes it. GitHub blocks it on public repositories by default, so those callers already fail unless an Actions policy allows the trigger. Private repositories and organizations that allow it keep working, and each run prints a deprecation warning.
+
+To migrate, replace the trigger:
+
+```diff
+ on:
+   workflow_dispatch:
+-  pull_request_target:
+-    types: [closed]
++  push:
+     branches: [main]
+```
+
+Keep the job's `permissions:` as they are. Until you migrate, a `pull_request_target` run checks out, tags, and drafts notes from the pull request's merge commit, after verifying that the commit is on the base branch. It also targets a commit SHA, so it cannot set `filter-by-commitish: true` either. The release variants below accept both triggers.
 
 ## Inputs
 

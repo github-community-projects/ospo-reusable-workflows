@@ -5,7 +5,7 @@
 
 ## Triggering
 
-Call the workflow on `pull_request` and skip pull requests from forks. Avoid `pull_request_target`: it hands a write token to runs for fork pull requests, and OSPS Baseline scanners flag it under OSPS-BR-01.03.
+Call the workflow on `pull_request` and skip pull requests from forks. Avoid `pull_request_target`. GitHub blocks it on public repositories by default, and a blocked run ends in `startup_failure` without starting a job. It also hands a write token to runs for fork pull requests, and OSPS Baseline scanners flag it under OSPS-BR-01.03.
 
 ```yaml
 on:
