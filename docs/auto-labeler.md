@@ -26,7 +26,7 @@ jobs:
       github-token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-Label pull requests from forks by hand before merging. The [release workflows](release.md) read labels when the pull request merges, so a label added by hand drives release notes and version bumps the same way.
+Label pull requests from forks by hand before merging. In a project where most pull requests come from forks, this skips most pull requests, so expect to label most of them by hand. The [release workflows](release.md) read labels when the pull request merges, so a label added by hand drives release notes and version bumps the same way.
 
 ## Inputs
 

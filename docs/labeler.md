@@ -25,7 +25,7 @@ jobs:
       github-token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-Label pull requests from forks and from Dependabot by hand before merging.
+Label pull requests from forks and from Dependabot by hand before merging. In a project where most pull requests come from forks, this skips most pull requests, so expect to label most of them by hand.
 
 ## Inputs
 
