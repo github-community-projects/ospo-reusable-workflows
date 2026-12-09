@@ -55,7 +55,7 @@ if [ "$event" = "workflow_dispatch" ]; then
 fi
 
 if [ "$event" = "pull_request_target" ]; then
-  echo "::warning title=Deprecated release trigger::pull_request_target is deprecated and GitHub blocks it on public repositories by default. Trigger releases on push to the default branch instead: https://github.com/github-community-projects/ospo-reusable-workflows/blob/main/docs/release.md#migrating-from-pull_request_target" >&2
+  echo "::warning title=Deprecated release trigger::pull_request_target is deprecated, and the next major version removes it. Trigger releases on push to the default branch instead: https://github.com/github-community-projects/ospo-reusable-workflows/blob/main/docs/release.md#migrating-from-pull_request_target" >&2
 fi
 
 if [ "$event" = "push" ]; then

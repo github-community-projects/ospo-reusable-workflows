@@ -23,7 +23,7 @@ All variants share the same draft-first core: they create the draft release and 
 
 ## Triggering a release
 
-Call the workflow on `push` to your default branch. GitHub blocks `pull_request_target` on public repositories by default, so a release triggered by it ends in `startup_failure`. `push` also keeps the write token that `pull_request_target` hands to fork pull request runs out of your repository, and OSPS Baseline scanners flag that trigger under OSPS-BR-01.03.
+Call the workflow on `push` to your default branch. `pull_request_target` runs fork pull requests with a write token and the repository's secrets, and OSPS Baseline scanners flag it under OSPS-BR-01.03. `push` runs only on commits that already landed on your default branch.
 
 ```yaml
 on:
@@ -37,11 +37,13 @@ concurrency:
 
 On `push`, the workflow looks up the pull request that the pushed commit merged and reads its labels. Only a push to the default branch can release. A tag push, a push to another branch, or a direct commit with no merged pull request does not. When several pull requests land in one push, only the one that produced the pushed commit counts. A `workflow_dispatch` run always releases.
 
+The `release` concurrency group runs one release at a time, so two quick merges cannot compute the same version. GitHub keeps only one pending run per group, though. When a third push arrives while one run is in progress and another waits, GitHub cancels the waiting run. Each run reads only its own pull request's labels, so the canceled run's release never happens, and the run shows as canceled rather than failed. After merging several labeled pull requests in quick succession, check that each release exists, and run the workflow with `workflow_dispatch` to cut a missing one.
+
 A push run checks out, tags, and drafts notes from the pushed commit, so a commit that lands while the release runs waits for its own run. Because the release targets that commit SHA rather than the branch, push-triggered callers cannot set `filter-by-commitish: true` in their release-drafter config.
 
 ### Migrating from `pull_request_target`
 
-The `pull_request_target` trigger is deprecated, and the next major version removes it. GitHub blocks it on public repositories by default, so those callers already fail unless an Actions policy allows the trigger. Private repositories and organizations that allow it keep working, and each run prints a deprecation warning.
+The `pull_request_target` trigger is deprecated, and the next major version removes it. Until then it keeps working, and each run prints a deprecation warning.
 
 To migrate, replace the trigger:
 
