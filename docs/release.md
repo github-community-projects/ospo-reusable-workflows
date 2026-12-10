@@ -58,6 +58,8 @@ To migrate, replace the trigger:
 
 Keep the job's `permissions:` as they are. Until you migrate, a `pull_request_target` run checks out, tags, and drafts notes from the pull request's merge commit, after verifying that the commit is on the base branch. It also targets a commit SHA, so it cannot set `filter-by-commitish: true` either. The release variants below accept both triggers.
 
+Check your organization's Actions policies before you switch. If you added a policy to allow `pull_request_target`, it likely restricts which events the workflow can run on. Add `push` to its allowed events, or delete the policy, before you merge the trigger change. Otherwise the release ends in `startup_failure` with the annotation "Event 'push' is not allowed to trigger Actions workflows". These policies live under organization settings, Actions, and the `orgs/<org>/actions/policies` API. The `actions/permissions` endpoints do not show them. GitHub cannot retry a run that ended in `startup_failure`, so after you fix the policy, the next push to the default branch is the first run that can release. Cut a release missed in the meantime with `workflow_dispatch`.
+
 ## Inputs
 
 ```yaml

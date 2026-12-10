@@ -28,6 +28,8 @@ jobs:
 
 Label pull requests from forks by hand before merging. In a project where most pull requests come from forks, this skips most pull requests, so expect to label most of them by hand. The [release workflows](release.md) read labels when the pull request merges, so a label added by hand drives release notes and version bumps the same way.
 
+If an organization Actions policy restricts the events this workflow can run on, add `pull_request` to its allowed events before you switch from `pull_request_target`. See [Migrating from `pull_request_target`](release.md#migrating-from-pull_request_target).
+
 ## Inputs
 
 ```yaml

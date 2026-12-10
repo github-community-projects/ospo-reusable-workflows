@@ -13,6 +13,8 @@ on:
     types: [opened, reopened, edited, synchronize]
 ```
 
+If an organization Actions policy restricts the events this workflow can run on, add `pull_request` to its allowed events before you switch from `pull_request_target`. See [Migrating from `pull_request_target`](release.md#migrating-from-pull_request_target).
+
 ## Inputs
 
 ```yaml
