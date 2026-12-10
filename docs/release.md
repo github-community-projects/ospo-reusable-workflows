@@ -23,7 +23,7 @@ All variants share the same draft-first core: they create the draft release and 
 
 ## Triggering a release
 
-Call the workflow on `push` to your default branch. `pull_request_target` runs fork pull requests with a write token and the repository's secrets, and OSPS Baseline scanners flag it under OSPS-BR-01.03. `push` runs only on commits that already landed on your default branch.
+Call the workflow on `push` to your default branch. GitHub blocks `pull_request_target` on public repositories unless an organization Actions policy allows it, so a release triggered by it ends in `startup_failure`. `pull_request_target` also runs fork pull requests with a write token and the repository's secrets, and OSPS Baseline scanners flag it under OSPS-BR-01.03. `push` runs only on commits that already landed on your default branch.
 
 ```yaml
 on:
@@ -43,7 +43,7 @@ A push run checks out, tags, and drafts notes from the pushed commit, so a commi
 
 ### Migrating from `pull_request_target`
 
-The `pull_request_target` trigger is deprecated, and the next major version removes it. Until then it keeps working, and each run prints a deprecation warning.
+The `pull_request_target` trigger is deprecated, and the next major version removes it. GitHub blocks it on public repositories unless an organization Actions policy allows it, so those callers already fail with `startup_failure`. Where the trigger still runs, each run prints a deprecation warning.
 
 To migrate, replace the trigger:
 
