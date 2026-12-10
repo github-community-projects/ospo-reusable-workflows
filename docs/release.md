@@ -23,7 +23,7 @@ All variants share the same draft-first core: they create the draft release and 
 
 ## Triggering a release
 
-Call the workflow on `push` to your default branch. `pull_request_target` runs fork pull requests with a write token and the repository's secrets, and OSPS Baseline scanners flag it under OSPS-BR-01.03. `push` runs only on commits that already landed on your default branch.
+Call the workflow on `push` to your default branch. GitHub blocks `pull_request_target` on public repositories unless an organization Actions policy allows it, so a release triggered by it ends in `startup_failure`. `pull_request_target` also runs fork pull requests with a write token and the repository's secrets, and OSPS Baseline scanners flag it under OSPS-BR-01.03. `push` runs only on commits that already landed on your default branch.
 
 ```yaml
 on:
@@ -43,7 +43,7 @@ A push run checks out, tags, and drafts notes from the pushed commit, so a commi
 
 ### Migrating from `pull_request_target`
 
-The `pull_request_target` trigger is deprecated, and the next major version removes it. Until then it keeps working, and each run prints a deprecation warning.
+The `pull_request_target` trigger is deprecated, and the next major version removes it. GitHub blocks it on public repositories unless an organization Actions policy allows it, so those callers already fail with `startup_failure`. Where the trigger still runs, each run prints a deprecation warning.
 
 To migrate, replace the trigger:
 
@@ -57,6 +57,8 @@ To migrate, replace the trigger:
 ```
 
 Keep the job's `permissions:` as they are. Until you migrate, a `pull_request_target` run checks out, tags, and drafts notes from the pull request's merge commit, after verifying that the commit is on the base branch. It also targets a commit SHA, so it cannot set `filter-by-commitish: true` either. The release variants below accept both triggers.
+
+Check your organization's Actions policies before you switch. If you added a policy to allow `pull_request_target`, it likely restricts which events the workflow can run on. Add `push` to its allowed events, or delete the policy, before you merge the trigger change. Otherwise the release ends in `startup_failure` with the annotation "Event 'push' is not allowed to trigger Actions workflows". These policies live under organization settings, Actions, and the `orgs/<org>/actions/policies` API. The `actions/permissions` endpoints do not show them. GitHub cannot retry a run that ended in `startup_failure`, so after you fix the policy, the next push to the default branch is the first run that can release. Cut a release missed in the meantime with `workflow_dispatch`.
 
 ## Inputs
 
