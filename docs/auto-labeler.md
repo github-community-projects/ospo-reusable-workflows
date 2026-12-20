@@ -72,7 +72,7 @@ jobs:
 # .github/workflows/auto-labeler-apply.yml
 name: "Auto Labeler Apply"
 on:
-  workflow_run:
+  workflow_run: # zizmor: ignore[dangerous-triggers] no checkout; the plan is checked as label names only
     workflows: ["Auto Labeler Plan"]
     types: [completed]
 permissions: {}
@@ -90,6 +90,8 @@ jobs:
     secrets:
       github-token: ${{ secrets.GITHUB_TOKEN }}
 ```
+
+zizmor reports every `workflow_run` trigger as `dangerous-triggers`, because such a run gets a write token for code it did not write. The apply workflow never checks out or runs code from the pull request, so the example ignores the finding on that line. Keep the comment so the reason stays next to the trigger.
 
 `workflow_run` starts only from the workflow file on the default branch, so the apply workflow does nothing until it merges. If an organization Actions policy restricts events, allow `pull_request` for the plan workflow and `workflow_run` for the apply workflow.
 
