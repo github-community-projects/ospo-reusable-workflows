@@ -7,7 +7,7 @@ This is a placeholder repo for multiple GitHub Actions we use in open source pro
 
 ## Reusable Workflows Available
 
-- [Auto-Labeler](docs/auto-labeler.md)
+- [Auto-Labeler](docs/auto-labeler.md) (with a fork-safe variant)
 - [Labeler](docs/labeler.md)
 - [Major Version Updater](docs/major-version-updater.md)
 - [PR Title](docs/pr-title.md)

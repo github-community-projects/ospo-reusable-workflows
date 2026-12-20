@@ -1,0 +1,48 @@
+---
+name: "Auto Labeler Fork Plan"
+# Computes the labels a pull request should get without applying them, so it
+# can run on pull_request with the read-only token fork pull requests get. The
+# auto-labeler-fork-apply workflow applies the result from a workflow_run run.
+on:
+  workflow_call:
+    inputs:
+      config-name:
+        required: true
+        type: string
+    secrets:
+      github-token:
+        required: true
+permissions: {}
+jobs:
+  plan:
+    permissions:
+      contents: read # Read the autolabeler config
+      pull-requests: read # Read the pull request's files
+      issues: read # Read the pull request's current labels
+    name: Plan pull request labels
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - name: Compute labels
+        id: autolabeler
+        uses: release-drafter/release-drafter/autolabeler@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
+        with:
+          config-name: ${{ inputs.config-name }}
+          token: ${{ secrets.github-token }}
+          dry-run: true
+      - name: Write the plan
+        env:
+          LABELS: ${{ steps.autolabeler.outputs.labels }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/auto-labeler-plan"
+          printf '%s\n' "$LABELS" | tr ',' '\n' > "$RUNNER_TEMP/auto-labeler-plan/labels.txt"
+      - name: Upload the plan
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: auto-labeler-plan
+          path: ${{ runner.temp }}/auto-labeler-plan/labels.txt
+          retention-days: 1
+          if-no-files-found: error
