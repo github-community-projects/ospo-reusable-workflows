@@ -1,0 +1,20 @@
+---
+name: "Test Auto Labeler Fork Plan"
+on:
+  # Fork pull requests only: same-repository pull requests are labeled by Test
+  # Auto Labeler. Test Auto Labeler Fork Apply applies this plan.
+  pull_request:
+    types: [opened, reopened, edited, synchronize]
+permissions: {}
+jobs:
+  plan:
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    permissions:
+      contents: read # Read the release-drafter config
+      pull-requests: read # Read the pull request's files
+      issues: read # Read the pull request's current labels
+    uses: ./.github/workflows/auto-labeler-fork-plan.yaml
+    with:
+      config-name: release-drafter.yaml
+    secrets:
+      github-token: ${{ secrets.GITHUB_TOKEN }}

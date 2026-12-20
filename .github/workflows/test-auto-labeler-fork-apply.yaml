@@ -1,0 +1,22 @@
+---
+name: "Test Auto Labeler Fork Apply"
+on:
+  # Runs the default branch's copy with a write token after the plan finishes.
+  # It never checks out code and checks the plan as label names only.
+  workflow_run: # zizmor: ignore[dangerous-triggers] no checkout; the plan is checked as label names only
+    workflows: ["Test Auto Labeler Fork Plan"]
+    types: [completed]
+permissions: {}
+jobs:
+  apply:
+    permissions:
+      actions: read # Download the plan artifact
+      contents: read # Read the release-drafter config from the default branch
+      pull-requests: write # Apply labels to the pull request
+      issues: write # Auto-create labels referenced in the config
+    uses: ./.github/workflows/auto-labeler-fork-apply.yaml
+    with:
+      config-name: release-drafter.yaml
+      deny-labels: release
+    secrets:
+      github-token: ${{ secrets.GITHUB_TOKEN }}
