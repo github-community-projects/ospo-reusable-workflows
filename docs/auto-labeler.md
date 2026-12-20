@@ -26,9 +26,72 @@ jobs:
       github-token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-Label pull requests from forks by hand before merging. In a project where most pull requests come from forks, this skips most pull requests, so expect to label most of them by hand. The [release workflows](release.md) read labels when the pull request merges, so a label added by hand drives release notes and version bumps the same way.
+Label pull requests from forks by hand before merging, or use the two-stage workflows in [Labeling pull requests from forks](#labeling-pull-requests-from-forks). In a project where most pull requests come from forks, skipping forks skips most pull requests. The [release workflows](release.md) read labels when the pull request merges, so a label added by hand drives release notes and version bumps the same way.
 
 If an organization Actions policy restricts the events this workflow can run on, add `pull_request` to its allowed events before you switch from `pull_request_target`. See [Migrating from `pull_request_target`](release.md#migrating-from-pull_request_target).
+
+## Labeling pull requests from forks
+
+Two workflows label every pull request, forks included, without `pull_request_target`:
+
+- `auto-labeler-fork-plan.yaml` runs on `pull_request` with a read-only token. It computes the labels and uploads them as an artifact. It applies nothing.
+- `auto-labeler-fork-apply.yaml` runs from a `workflow_run` trigger on the plan workflow. That run uses the default branch's workflow file and gets a write token, and it applies the labels.
+
+On a fork pull request, the plan run uses the fork's copy of the calling workflow, so its artifact can say anything. The apply workflow trusts it only for label names:
+
+- It finds the pull request from the plan run's head commit, repository and branch, and applies nothing unless exactly one open pull request matches.
+- It applies only labels the default branch's autolabeler config can produce.
+- It never applies a label listed in `deny-labels`, which defaults to `release`. A fork can therefore never add the label that cuts a release on merge. List every label that triggers a release, for example `release,breaking,feature,vuln` when you do not use `release-only-with-label`.
+- It only adds labels. It never removes one.
+
+The worst a forged plan can do is add a wrong label the config allows, such as `feature` on a fix. Check labels before merging.
+
+Use both callers in place of the `pull_request` caller above, not alongside it. Name the plan workflow exactly as the apply workflow's `workflows:` list names it.
+
+```yaml
+# .github/workflows/auto-labeler-plan.yml
+name: "Auto Labeler Plan"
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize]
+permissions: {}
+jobs:
+  plan:
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    uses: github-community-projects/ospo-reusable-workflows/.github/workflows/auto-labeler-fork-plan.yaml@[latest SHA here] # vX.Y.Z
+    with:
+      config-name: release-drafter.yml
+    secrets:
+      github-token: ${{ secrets.GITHUB_TOKEN }}
+```
+
+```yaml
+# .github/workflows/auto-labeler-apply.yml
+name: "Auto Labeler Apply"
+on:
+  workflow_run:
+    workflows: ["Auto Labeler Plan"]
+    types: [completed]
+permissions: {}
+jobs:
+  apply:
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+      issues: write
+    uses: github-community-projects/ospo-reusable-workflows/.github/workflows/auto-labeler-fork-apply.yaml@[latest SHA here] # vX.Y.Z
+    with:
+      config-name: release-drafter.yml
+      deny-labels: release
+    secrets:
+      github-token: ${{ secrets.GITHUB_TOKEN }}
+```
+
+`workflow_run` starts only from the workflow file on the default branch, so the apply workflow does nothing until it merges. If an organization Actions policy restricts events, allow `pull_request` for the plan workflow and `workflow_run` for the apply workflow.
 
 ## Inputs
 
