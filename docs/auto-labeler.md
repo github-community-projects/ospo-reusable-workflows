@@ -93,6 +93,23 @@ jobs:
 
 `workflow_run` starts only from the workflow file on the default branch, so the apply workflow does nothing until it merges. If an organization Actions policy restricts events, allow `pull_request` for the plan workflow and `workflow_run` for the apply workflow.
 
+### Fork workflow inputs
+
+`auto-labeler-fork-plan.yaml`:
+
+- `config-name` (required): the autolabeler config file in `.github/`, for example `release-drafter.yml`.
+- Secret `github-token` (required): a token that can read the repository and its pull requests. `GITHUB_TOKEN` works.
+- Permissions: `contents: read`, `pull-requests: read`, `issues: read`.
+
+`auto-labeler-fork-apply.yaml`:
+
+- `config-name` (required): the same config file. The workflow reads it from the default branch, never from the pull request.
+- `deny-labels` (optional, default `release`): comma-separated labels the workflow never applies, matched case-insensitively. Add every label that releases on merge. Set it to an empty string only if no label triggers anything.
+- Secret `github-token` (required): a token that can label pull requests. `GITHUB_TOKEN` works.
+- Permissions: `actions: read` to download the plan, `contents: read`, `pull-requests: write`, `issues: write`.
+
+Neither workflow has outputs.
+
 ## Inputs
 
 ```yaml
